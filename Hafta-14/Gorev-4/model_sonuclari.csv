@@ -1,0 +1,4 @@
+model,dogru,toplam,dogruluk_yuzde,C,gamma
+SVM_Linear,137,147,93.1973,10.0000,0.0000
+SVM_RBF,136,147,92.5170,10.0000,1.0000
+Random_Trees,133,147,90.4762,0.0000,0.0000

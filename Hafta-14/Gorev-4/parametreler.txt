@@ -1,0 +1,14 @@
+Seed: 42
+Egitim: 344
+Test: 147
+Oznitelik: 8404
+SVM trainAuto: 3 katli CV
+C adaylari: 0.1, 1, 10
+Gamma adaylari: 0.1, 1, 10
+Linear C: 10
+RBF C: 10
+RBF Gamma: 1
+RTrees agac siniri: 60
+RTrees max derinlik: 15
+Test verisi egitimde kullanilmadi.
+Tum modeller dosyadan yeniden yuklendi.
