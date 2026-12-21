@@ -1,0 +1,13 @@
+algoritma,k,dogru,toplam,dogruluk_yuzde
+Kendi_Oklid,1,114,147,77.5510
+Kendi_Kosinus,1,114,147,77.5510
+Kendi_Manhattan,1,130,147,88.4354
+OpenCV_KNearest,1,114,147,77.5510
+Kendi_Oklid,3,119,147,80.9524
+Kendi_Kosinus,3,119,147,80.9524
+Kendi_Manhattan,3,130,147,88.4354
+OpenCV_KNearest,3,112,147,76.1905
+Kendi_Oklid,5,115,147,78.2313
+Kendi_Kosinus,5,115,147,78.2313
+Kendi_Manhattan,5,130,147,88.4354
+OpenCV_KNearest,5,113,147,76.8707
