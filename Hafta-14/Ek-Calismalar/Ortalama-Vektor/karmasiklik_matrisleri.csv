@@ -1,0 +1,11 @@
+model,gercek_sinif,airplanes,Motorbikes,watch,bonsai,butterfly
+Ortalama_Oklid,airplanes,27,2,1,0,0
+Ortalama_Oklid,Motorbikes,2,27,0,0,1
+Ortalama_Oklid,watch,2,7,8,9,4
+Ortalama_Oklid,bonsai,0,6,5,19,0
+Ortalama_Oklid,butterfly,3,7,1,4,12
+Ortalama_Kosinus,airplanes,27,2,1,0,0
+Ortalama_Kosinus,Motorbikes,2,27,0,0,1
+Ortalama_Kosinus,watch,2,7,8,9,4
+Ortalama_Kosinus,bonsai,0,7,4,19,0
+Ortalama_Kosinus,butterfly,3,7,1,4,12
