@@ -1,0 +1,5 @@
+model,oznitellik,boyut,dogru,toplam,dogruluk_yuzde
+SVM_Linear,Renk,48,73,147,49.6599
+SVM_Linear,LBP,256,106,147,72.1088
+SVM_Linear,HOG,8100,139,147,94.5578
+SVM_Linear,Hepsi,8404,137,147,93.1973
