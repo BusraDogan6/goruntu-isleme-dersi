@@ -13,6 +13,6 @@ python Hafta-09/01-Hareket-ROI-Ten/kamera_roi_ten.py --camera 0
 
 `S`: Orijinal kare, hareket maskesi ve ROI/ten sonucu üçlü kayıt. `Q` veya Esc: çıkış.
 
-**Önemli:** GitHub'da daha önceden bulunan üç JPG sadece eski örnek çıktılardır; yeni kodun kamera üzerindeki doğruluğu ve canlı çalışması yerel kamerada test edilmelidir. Standart Google Colab sunucusunda `cv2.VideoCapture(0)` kişisel web kamerasına erişemez. Mümkünse yerel makinede çalıştırıp yeni görüntüleri ve kısa çalıştırma notunu yükleyin.
+**Uygulama notu:** Klasördeki JPG dosyaları örnek görsellerdir. Canlı kamera performansı yerel kamera erişimi bulunan bir bilgisayarda sınanmalıdır. Standart Google Colab sunucusunda `cv2.VideoCapture(0)` kişisel web kamerasına erişemez. Kamera testi sırasında `S` tuşuyla üretilen orijinal kare, hareket maskesi ve ROI sonucu karşılaştırılabilir.
 
 Hareket ve ten rengi eşikleri ışığa/arka plana duyarlıdır. Bu uygulama insanların kimliğini belirlemez.
