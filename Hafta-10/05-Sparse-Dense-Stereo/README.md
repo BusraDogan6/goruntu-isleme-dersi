@@ -1,11 +1,46 @@
-# Hafta 10 — Görev 5: Sparse ve Dense Stereo
+# Hafta 10 — Görev 5: Kenar Tabanlı Sparse ve Dense Stereo Karşılaştırması
 
-Kenar tabanlı sparse stereo, OpenCV Canny ile bulunan sol kenar pikselleri için sağ görüntünün aynı satırındaki kenar adaylarını 7×7 manuel SAD ile eşleştirir. Dense stereo, OpenCV StereoSGBM kullanır.
+## Amaç
 
-Her iki yöntem aynı boyuttaki rektifiye stereo görüntülerde çalışır. Hesaplama süreleri, geçerli disparity piksel sayısı/kapsamı ve ortak kenar bölgelerinde disparity farkları ölçülür.
+Rektifiye stereo görüntüler üzerinde **sparse (seyrek)** ve **dense (yoğun)** stereo eşleştirmeyi uygulamak, çalışma süresi, disparity haritası kapsamı ve doğruluk farklarını analiz etmek.
 
-**Doğruluk hakkında önemli sınırlama:** Depoda ground-truth disparity olmadığı için mutlak doğruluk ölçülemez. Kod ortak kenarlarda medyan mutlak disparity farkı ve ±2 piksel uyuşma yüzdesini raporlar; bu iki yöntemin kendi aralarındaki *tutarlılığıdır*, gerçek derinliğe göre accuracy değildir. Etiketli gerçek disparity sağlanırsa hata ölçümü ilave edilmelidir.
+## Yöntem
 
-Çalıştırma: Python paketleri opencv-python, numpy, matplotlib; ardından terminalde python Hafta-10/05-Sparse-Dense-Stereo/sparse_dense_stereo.py çalıştırın. Girdi: Hafta-10/01-Stereo-Matching/input içindeki sol.png ve sag.png.
+**Sparse stereo:** Sol ve sağ görüntülere Canny kenar tespiti uygulanır. Sol kenarlardaki pikseller için sağ görüntünün aynı epipolar satırındaki kenar adayları 7 × 7 **SAD blok eşleştirmesi** ile incelenir. Sadece eşleşen kenar noktalarının disparity değerleri hesaplanır.
 
-Çıktı: sparse_dense_karsilastirma.csv, sparse_dense_karsilastirma.png, sparse_disparity.npy, dense_disparity.npy, karsilastirma_yorumu.txt. Zamanlar gerçek çalışma sırasında oluşturulur; tahmini süre yazılmamıştır.
+**Dense stereo:** OpenCV StereoSGBM, görüntüdeki tüm uygun piksellerin disparity haritasını hesaplar. İki algoritma da aynı rektifiye sol/sağ görüntü çifti üzerinde denenir. Hesaplama süreleri ayrı ayrı ölçülür.
+
+## Çalıştırma
+
+```bash
+pip install opencv-python numpy matplotlib
+python Hafta-10/05-Sparse-Dense-Stereo/sparse_dense_stereo.py
+```
+
+Girdiler `Hafta-10/01-Stereo-Matching/input/sol.png` ve `sag.png` dosyalarından okunur.
+
+## Gerçek disparity ile doğruluk analizi
+
+Middlebury Tsukuba veri kümesi, eşleşen referans kamera için gerçek (ground-truth) disparity haritası da sunar:
+
+https://vision.middlebury.edu/stereo/data/scenes2001/
+
+**Önemli:** Ground-truth haritası, kullanılan sol kamera görüntüsüyle **aynı bakış açısına, aynı geometriye ve aynı orijinal çözünürlüğe** ait olmalıdır. Middlebury Tsukuba 2001 PGM verilerinde disparity kod değerleri 8 ile ölçeklidir. Eşleşen ground-truth dosyası temin edilirse:
+
+```bash
+python Hafta-10/05-Sparse-Dense-Stereo/sparse_dense_stereo.py --ground-truth tsukuba_gt.pgm --gt-scale 8
+```
+
+İki yöntem için gerçek disparity karşılaştırması `ground_truth_hata_raporu.csv` dosyasına kaydedilir: **MAE**, medyan mutlak disparity hatası, **1 piksel üzeri hata yüzdesi** ve referans piksellerde kapsam yüzdesi.
+
+Etiketli gerçek disparity dosyası verilmediğinde, ortak kenarlardaki iki yöntem arasındaki **±2 piksel uyumu** ve medyan disparity farkı da raporlanır. Bunlar **gerçek doğruluk ölçümü değil**, yöntemler arası tutarlılık ölçümleridir.
+
+## Çıktılar
+
+- `sparse_dense_karsilastirma.csv`: Süre, nokta sayısı, kapsam ve yöntemler arası uyuşma.
+- `sparse_dense_karsilastirma.png`: Sol görüntü, Canny kenarları, sparse ve dense disparity görselleri.
+- `sparse_disparity.npy`, `dense_disparity.npy`: Ham disparity haritaları.
+- `karsilastirma_yorumu.txt`: Çalışmanın yorumları.
+- `ground_truth_hata_raporu.csv`: Gerçek disparity sağlandığında hata analizi.
+
+Tüm çalışma süreleri programın çalıştırıldığı bilgisayarda ölçülür.
