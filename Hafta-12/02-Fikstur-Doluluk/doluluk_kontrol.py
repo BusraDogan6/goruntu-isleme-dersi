@@ -6,9 +6,7 @@ import pandas as pd
 import matplotlib.pyplot as plt
 from pathlib import Path
 
-klasor = Path(
-    "/content/goruntu-isleme-dersi/Hafta-12/02-Fikstur-Doluluk"
-)
+klasor = Path(__file__).resolve().parent
 
 girdi = klasor / "input"
 cikti = klasor / "sonuc"
