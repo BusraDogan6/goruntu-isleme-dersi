@@ -171,9 +171,8 @@ def sablonDondur(aci):
     )
 
 
-# 15 derecelik kaba taramaya ek olarak, kucuk egilmeler de tespit edilsin.
-# Ozellikle 4-12 derece arasindaki egimler eski 15 derece adimi ile kacabiliyordu.
-# Yerel skor, sadece goruntuden hesaplanir; JSON cevap etiketleri kullanilmaz.
+# Kaba aci araliklarina kucuk egimleri de kapsayan acilar eklenir.
+# Eslesme puanlari yalnizca goruntu piksellerinden hesaplanir.
 test_acilari = sorted(set(
     list(range(15, 360, 15))
     + [2, 4, 6, 8, 10, 12, 348, 350, 352, 354, 356, 358]
@@ -285,9 +284,8 @@ def cepleriSiniflandir(gri, cepler, bulunan08):
             tahmin = "bos"
 
         elif (
-            # 6 derece gibi kucuk donmelerde 0.07 skorluk iyilesme
-            # gerektirmek fazla kati olabilir. Rotasyonun gercekten
-            # daha iyi aciklamasi icin minimum skor ve marj korundu.
+            # Kucuk donusleri ayirt ederken en dusuk benzerlik puani,
+            # iyilesme miktari ve minimum donus acisi birlikte kullanilir.
             donuk_skor >= 0.84
             and donuk_skor > normal_skor + 0.025
             and min(en_iyi_aci, 360 - en_iyi_aci) >= 4
