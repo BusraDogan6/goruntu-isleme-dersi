@@ -11,6 +11,6 @@ g++ -std=c++17 -O2 Hafta-08/02-Piksel-Yari/hafta8_gorev2.cpp -o /tmp/piksel_yari
 /tmp/piksel_yari
 ```
 
-Çıktılar: `yarim_piksel_degerleri_8k.bmp`, `8k_sonuc_onizleme.png`, `sure_8k.txt`. **Bunlar programı çalıştırınca oluşur.** GitHub'daki eski `sure.txt` ve `yarim_piksel_degerleri.bmp` dosyaları önceki **4K denemesinin** çıktılarını içerir ve 8K sonucuyla karıştırılmamalıdır.
+Çıktılar: `yarim_piksel_degerleri_8k.bmp`, `8k_sonuc_onizleme.png`, `sure_8k.txt`. Dosyalar program çalıştırıldığında oluşturulur. `sure.txt` ve `yarim_piksel_degerleri.bmp` dosyaları 3840×2160 çözünürlüklü karşılaştırma verileridir; 8K ölçümleri `sure_8k.txt` dosyasında tutulur.
 
 **Not:** Var olan görüntü yükseltilerek 8K çözünürlüğe getirilmektedir; yerel olarak çekilmiş gerçek 8K görüntü ile aynı kaynak ayrıntısını taşımaz. Hocanın özgün 8K görüntüsü varsa `input/girdi.png` yerine onu kullanın. 8K BMP dosyası yaklaşık 100 MB olacağından Google Colab veya yeterli belleğe sahip bilgisayar önerilir.
