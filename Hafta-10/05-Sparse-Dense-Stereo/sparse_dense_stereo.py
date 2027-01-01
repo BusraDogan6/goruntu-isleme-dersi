@@ -4,11 +4,16 @@ Disparity ground-truth yoksa raporlanan agreement mutlak accuracy DEgILDIR.
 from pathlib import Path
 from time import perf_counter
 import csv
+import argparse
 import numpy as np
 import cv2
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+ARGS_P=argparse.ArgumentParser()
+ARGS_P.add_argument("--ground-truth",type=Path,default=None)
+ARGS_P.add_argument("--gt-scale",type=float,default=8.0)
+ARGS=ARGS_P.parse_args()
 HERE=Path(__file__).resolve().parent
 DATA=HERE.parent/"01-Stereo-Matching"/"input"
 L=cv2.imread(str(DATA/"sol.png"),cv2.IMREAD_GRAYSCALE)
@@ -16,6 +21,7 @@ R=cv2.imread(str(DATA/"sag.png"),cv2.IMREAD_GRAYSCALE)
 if L is None or R is None:
     raise FileNotFoundError("Hafta-10/01-Stereo-Matching/input/sol.png ve sag.png bulunmali")
 if L.shape!=R.shape: raise ValueError("Rektifiye iki goruntu ayni boyutta olmali")
+input_shape=L.shape
 if L.shape[1]>384:
     w=384; h=round(L.shape[0]*w/L.shape[1])
     L=cv2.resize(L,(w,h),interpolation=cv2.INTER_AREA)
@@ -58,6 +64,37 @@ with (HERE/"sparse_dense_karsilastirma.csv").open("w",newline="",encoding="utf-8
     writer.writerow(["method","runtime_ms","valid_pixels","image_coverage_percent","common_edge_count","median_disparity_difference_px","within_2px_agreement_percent"])
     writer.writerow(["Canny_Sparse_Manual_SAD",round(sparse_ms,3),int(np.isfinite(sparse).sum()),round(np.isfinite(sparse).mean()*100,2),n,round(median,3),round(within2,2)])
     writer.writerow(["Dense_OpenCV_SGBM",round(dense_ms,3),int(np.isfinite(dense).sum()),round(np.isfinite(dense).mean()*100,2),n,"",""])
+# Varsa sol goruntu ile tam hizali disparity ground truth kullanarak hata hesapla.
+if ARGS.ground_truth is not None:
+    raw_gt=cv2.imread(str(ARGS.ground_truth),cv2.IMREAD_UNCHANGED)
+    if raw_gt is None or raw_gt.ndim!=2:
+        raise ValueError("Ground truth tek kanalli PGM/PNG olarak okunmali.")
+    if raw_gt.shape!=input_shape:
+        raise ValueError("Ground truth sol referans goruntuyle ayni olculerde ve ayni bakis acisinda olmali.")
+    if ARGS.gt_scale<=0: raise ValueError("GT olcek katsayisi pozitif olmali.")
+    gt=raw_gt.astype(np.float32)/ARGS.gt_scale
+    if gt.shape!=(H,W):
+        scale=W/gt.shape[1]
+        gt=cv2.resize(gt,(W,H),interpolation=cv2.INTER_NEAREST)*scale
+    gt_ok=np.isfinite(gt)&(gt>0)
+    results=[]
+    for name,disp in [("Canny_Sparse_Manual_SAD",sparse),("Dense_OpenCV_SGBM",dense)]:
+        valid=gt_ok & np.isfinite(disp)
+        count=int(valid.sum())
+        if count:
+            errors=np.abs(disp[valid]-gt[valid])
+            results.append([name,count,round(float(errors.mean()),3),
+                            round(float(np.median(errors)),3),
+                            round(float(np.mean(errors>1)*100),3),
+                            round(float(count/max(1,gt_ok.sum())*100),3)])
+        else: results.append([name,0,"","","",0])
+    with (HERE/"ground_truth_hata_raporu.csv").open("w",newline="",encoding="utf-8-sig") as f:
+        w=csv.writer(f)
+        w.writerow(["method","evaluated_pixels","MAE_px","median_abs_error_px","bad_gt1px_percent","gt_coverage_percent"])
+        w.writerows(results)
+    print("Gercek disparity hata olcumu:",results)
+else:
+    print("Ground truth verilmedi; gercek disparity accuracy hesaplanmadi.")
 np.save(HERE/"sparse_disparity.npy",sparse)
 np.save(HERE/"dense_disparity.npy",dense)
 def colorize(a):
