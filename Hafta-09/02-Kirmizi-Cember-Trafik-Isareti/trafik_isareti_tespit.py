@@ -40,7 +40,7 @@ def adaylari_bul(bgr):
             bulundu.append((cx,cy,rr,oran))
             cv2.circle(sonuc,(cx,cy),rr,(0,255,0),2)
             cv2.putText(sonuc,f"{oran:.2f}",(cx-20,max(15,cy-rr-6)),cv2.FONT_HERSHEY_SIMPLEX,0.5,(0,255,0),1)
-    return ortak,sonuc,bulundu
+    return ortak,sonuc,bulundu,(rgb_m*255,hsv_m*255,lab_m*255)
 
 def main(giris,cikis):
     cikis.mkdir(parents=True,exist_ok=True)
@@ -53,10 +53,26 @@ def main(giris,cikis):
         g=cv2.imread(str(p))
         if g is None:
             continue
-        maske,sonuc,bulunan=adaylari_bul(g)
+        maske,sonuc,bulunan,ayri_maskeler=adaylari_bul(g)
         ad=f"{i:04d}_{p.stem}"
         cv2.imwrite(str(cikis/(ad+"_maske.png")),maske)
         cv2.imwrite(str(cikis/(ad+"_tespit.png")),sonuc)
+        # Uc renk uzayinin maskeleri ve ortak sonucun yan yana incelenmesi.
+        rgb_mask,hsv_mask,lab_mask=ayri_maskeler
+        for isim,m in zip(("RGB","HSV","Lab"),ayri_maskeler):
+            cv2.imwrite(str(cikis/(ad+"_"+isim+"_maske.png")),m)
+        h,w=g.shape[:2]
+        def baslikli(resim,yazi):
+            if resim.ndim==2:
+                resim=cv2.cvtColor(resim,cv2.COLOR_GRAY2BGR)
+            resim=resim.copy()
+            cv2.rectangle(resim,(0,0),(w-1,30),(32,32,32),-1)
+            cv2.putText(resim,yazi,(8,21),cv2.FONT_HERSHEY_SIMPLEX,
+                        min(0.65,max(0.35,w/900)),(255,255,255),1)
+            return resim
+        ust=cv2.hconcat([baslikli(g,"Orijinal"),baslikli(rgb_mask,"RGB kirmizi"),baslikli(hsv_mask,"HSV kirmizi")])
+        alt=cv2.hconcat([baslikli(lab_mask,"Lab kirmizi"),baslikli(maske,"2/3 oy"),baslikli(sonuc,"Hough + halka")])
+        cv2.imwrite(str(cikis/(ad+"_renk_uzaylari_hough_karsilastirma.png")),cv2.vconcat([ust,alt]))
         satirlar.append([str(p.relative_to(giris)),len(bulunan),
                          ";".join(f"({x},{y},r={r},kirmizi={o:.3f})" for x,y,r,o in bulunan)])
         print(p.name,":",len(bulunan),"kirmizi cember")
