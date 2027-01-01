@@ -1,0 +1,69 @@
+name: Goruntu Isleme Uygulama Testleri
+
+on:
+  push:
+    paths:
+      - ".github/workflows/goruntu-isleme-test.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  uygulama:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Kaynak kod ve ornek goruntuler
+        uses: actions/checkout@v4
+
+      - name: Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Kutuphaneler
+        run: |
+          python -m pip install --upgrade pip
+          pip install opencv-python-headless numpy pandas matplotlib
+
+      - name: Hafta 10 StereoBM ve SGBM
+        run: python Hafta-10/01-Stereo-Matching/stereo_bm_sgbm_karsilastirma.py
+
+      - name: Hafta 10 Sparse ve Dense Stereo
+        run: python Hafta-10/05-Sparse-Dense-Stereo/sparse_dense_stereo.py
+
+      - name: Hafta 12 Fikstur Analizi
+        run: |
+          mkdir -p /content
+          ln -s "$GITHUB_WORKSPACE" /content/goruntu-isleme-dersi
+          python Hafta-12/02-Fikstur-Doluluk/doluluk_kontrol.py
+
+      - name: Raporlanmis Test Sonuclari
+        run: |
+          python - <<'PY'
+          import pandas as pd
+          p="Hafta-12/02-Fikstur-Doluluk/sonuc/tum_cepler_raporu.csv"
+          df=pd.read_csv(p)
+          print("Fikstur cep sayisi:",len(df))
+          print(df.groupby("Fikstur")["Basarili"].agg(["sum","count"]))
+          assert len(df)==48, "Fiksturde 48 cep bekleniyor"
+          PY
+
+      - name: Cikti Dosyalari
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: goruntu-isleme-sonuclar
+          retention-days: 30
+          if-no-files-found: warn
+          path: |
+            Hafta-10/01-Stereo-Matching/*disparity*
+            Hafta-10/01-Stereo-Matching/*karsilastirma.png
+            Hafta-10/01-Stereo-Matching/*olcum.csv
+            Hafta-10/01-Stereo-Matching/derinlik_yorumu.txt
+            Hafta-10/05-Sparse-Dense-Stereo/*.csv
+            Hafta-10/05-Sparse-Dense-Stereo/*.png
+            Hafta-10/05-Sparse-Dense-Stereo/*.txt
+            Hafta-12/02-Fikstur-Doluluk/sonuc/*.csv
+            Hafta-12/02-Fikstur-Doluluk/sonuc/*siniflandirma.png
