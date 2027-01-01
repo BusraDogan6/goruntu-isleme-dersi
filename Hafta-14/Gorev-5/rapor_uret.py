@@ -149,7 +149,12 @@ explanations={
     "airplanes":"Goruntu olcegi ve arka plan incelenmeli.",
     "bonsai":"Yaprak dokusu ve arka plan karisimi incelenmeli."
 }
-selected=all_errors.head(5).copy()
+# Farkli siniflardan ornekler: ilk dort hata ve varsa butterfly ornegi.
+ilk_dort=all_errors.head(4)
+butterfly=all_errors.loc[all_errors.gercek=="butterfly"].head(1)
+selected=pd.concat([ilk_dort,butterfly],ignore_index=True)
+if len(selected)<5:
+    selected=all_errors.head(5).copy()
 selected["olasi_neden"]=selected.gercek.map(explanations)
 selected.to_csv(HERE/"yanlis_ornek_analizi.csv",index=False)
 # Kaynak test resimleri olmadan yeni/uydurma nesne gorseli uretmeyiz.
