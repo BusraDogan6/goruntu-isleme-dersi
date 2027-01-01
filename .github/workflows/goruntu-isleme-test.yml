@@ -7,63 +7,94 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   uygulama:
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
-      - name: Kaynak kod ve ornek goruntuler
+      - name: Kaynak dosyalar
         uses: actions/checkout@v4
+        with:
+          persist-credentials: true
 
       - name: Python 3.11
         uses: actions/setup-python@v5
         with:
           python-version: "3.11"
 
-      - name: Kutuphaneler
+      - name: Python kutuphaneleri
         run: |
           python -m pip install --upgrade pip
           pip install opencv-python-headless numpy pandas matplotlib
 
-      - name: Hafta 10 StereoBM ve SGBM
+      - name: StereoBM ve StereoSGBM
         run: python Hafta-10/01-Stereo-Matching/stereo_bm_sgbm_karsilastirma.py
 
-      - name: Hafta 10 Sparse ve Dense Stereo
+      - name: Sparse ve dense stereo
         run: python Hafta-10/05-Sparse-Dense-Stereo/sparse_dense_stereo.py
 
-      - name: Hafta 12 Fikstur Analizi
-        run: |
-          mkdir -p /content
-          ln -s "$GITHUB_WORKSPACE" /content/goruntu-isleme-dersi
-          python Hafta-12/02-Fikstur-Doluluk/doluluk_kontrol.py
+      - name: Fikstur analizi
+        run: python Hafta-12/02-Fikstur-Doluluk/doluluk_kontrol.py
 
-      - name: Raporlanmis Test Sonuclari
+      - name: Fikstur sayisal raporu
         run: |
           python - <<'PY'
           import pandas as pd
           p="Hafta-12/02-Fikstur-Doluluk/sonuc/tum_cepler_raporu.csv"
           df=pd.read_csv(p)
+          assert len(df)==48, "48 cep bekleniyor"
           print("Fikstur cep sayisi:",len(df))
           print(df.groupby("Fikstur")["Basarili"].agg(["sum","count"]))
-          assert len(df)==48, "Fiksturde 48 cep bekleniyor"
+          print("Genel dogru sayisi:",df["Basarili"].sum(),"/",len(df))
           PY
 
-      - name: Cikti Dosyalari
+      - name: Siniflandirma raporlari
+        run: python Hafta-14/Gorev-5/rapor_uret.py
+
+      - name: Sonuclari depoya kaydet
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f \
+            Hafta-10/01-Stereo-Matching/StereoBM_disparity.png \
+            Hafta-10/01-Stereo-Matching/StereoSGBM_disparity.png \
+            Hafta-10/01-Stereo-Matching/StereoBM_disparity.npy \
+            Hafta-10/01-Stereo-Matching/StereoSGBM_disparity.npy \
+            Hafta-10/01-Stereo-Matching/stereo_bm_sgbm_karsilastirma.png \
+            Hafta-10/01-Stereo-Matching/bm_sgbm_olcum.csv \
+            Hafta-10/01-Stereo-Matching/derinlik_yorumu.txt \
+            Hafta-10/05-Sparse-Dense-Stereo/sparse_dense_karsilastirma.csv \
+            Hafta-10/05-Sparse-Dense-Stereo/sparse_dense_karsilastirma.png \
+            Hafta-10/05-Sparse-Dense-Stereo/sparse_disparity.npy \
+            Hafta-10/05-Sparse-Dense-Stereo/dense_disparity.npy \
+            Hafta-10/05-Sparse-Dense-Stereo/karsilastirma_yorumu.txt \
+            Hafta-12/02-Fikstur-Doluluk/sonuc/*.csv \
+            Hafta-12/02-Fikstur-Doluluk/sonuc/*siniflandirma.png \
+            Hafta-14/Gorev-5/*.csv \
+            Hafta-14/Gorev-5/*karmasiklik*.png \
+            Hafta-14/Gorev-5/*dogruluk*.png \
+            Hafta-14/Gorev-5/karmasiklik_gorselleri/*.png
+          if ! git diff --cached --quiet; then
+            git commit -m "Stereo ve siniflandirma deney sonuclari"
+            git push origin HEAD:main
+          fi
+
+      - name: Analiz dosyalari
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: goruntu-isleme-sonuclar
+          name: goruntu-isleme-deneyleri
           retention-days: 30
           if-no-files-found: warn
           path: |
             Hafta-10/01-Stereo-Matching/*disparity*
             Hafta-10/01-Stereo-Matching/*karsilastirma.png
             Hafta-10/01-Stereo-Matching/*olcum.csv
-            Hafta-10/01-Stereo-Matching/derinlik_yorumu.txt
             Hafta-10/05-Sparse-Dense-Stereo/*.csv
             Hafta-10/05-Sparse-Dense-Stereo/*.png
             Hafta-10/05-Sparse-Dense-Stereo/*.txt
             Hafta-12/02-Fikstur-Doluluk/sonuc/*.csv
             Hafta-12/02-Fikstur-Doluluk/sonuc/*siniflandirma.png
+            Hafta-14/Gorev-5/*.csv
