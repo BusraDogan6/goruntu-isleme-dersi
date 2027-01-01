@@ -9,8 +9,9 @@ using namespace std;
 using namespace std::chrono;
 namespace fs = std::filesystem;
 
-int main() {
-    const string klasor = "/content/goruntu-isleme-dersi/Hafta-08/02-Piksel-Yari/";
+int main(int argc, char** argv) {
+    const fs::path klasorYolu = argc > 1 ? fs::path(argv[1]) : fs::absolute(fs::path(__FILE__)).parent_path();
+    const string klasor = klasorYolu.string() + "/";
     const string giris = klasor + "input/girdi.png";
     const string orijinal8k = klasor + "input/girdi_8k.bmp";
     const string cikti = klasor + "yarim_piksel_degerleri_8k.bmp";
