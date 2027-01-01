@@ -1,0 +1,6 @@
+Girdi: 7680x4320, 3 kanal, BMP (8K UHD)
+Girdi dosyasi (byte): 99532854
+Cikti dosyasi (byte): 99532854
+Yalnizca piksel duzenleme suresi (ms): 31.687
+Acma, olusturma, kaydetme sureye dahil degildir.
+Kontrol: ornek piksel degerleri 2'ye bolundu.
