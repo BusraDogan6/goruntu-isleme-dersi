@@ -157,19 +157,24 @@ if len(selected)<5:
     selected=all_errors.head(5).copy()
 selected["olasi_neden"]=selected.gercek.map(explanations)
 selected.to_csv(HERE/"yanlis_ornek_analizi.csv",index=False)
-# Kaynak test resimleri olmadan yeni/uydurma nesne gorseli uretmeyiz.
-fig,axes=plt.subplots(1,5,figsize=(17,4))
-for ax,(_,rec) in zip(axes,selected.iterrows()):
-    path=BASE/"Gorev-1"/"test"/rec.gercek/rec.dosya
-    if not path.is_file():
-        raise FileNotFoundError(f"5 hatali ornegin gorselini uretmek icin eksik test resmi: {path}")
-    bgr=cv2.imread(str(path))
-    if bgr is None: raise ValueError(f"Bozuk gorsel: {path}")
-    ax.imshow(cv2.cvtColor(bgr,cv2.COLOR_BGR2RGB))
-    ax.set_title(f"{rec.dosya}\nGercek: {rec.gercek}\nTahmin: {rec.tahmin}",fontsize=9)
-    ax.axis("off")
-fig.tight_layout()
-fig.savefig(HERE/"yanlis_siniflandirilan_5_ornek.png",dpi=160)
-plt.close(fig)
-print(f"15 modelin confusion matrix ve gorselleri olusturuldu. En iyi: {best}")
-print(f"Yanlis ornek: {len(wrong)}. Tum raporlar kaynak CSV'den yeniden uretildi.")
+# Sayisal analiz veri CSV dosyalarindan tamamen yeniden uretilebilir.
+# Ornek fotograflar varsa gorsel rapor da yeniden olusturulur.
+# Fotograflar GitHub'da tutulmadiginda depodaki mevcut gorsel korunur.
+paths=[BASE/"Gorev-1"/"test"/rec.gercek/rec.dosya
+       for _,rec in selected.iterrows()]
+if all(p.is_file() for p in paths):
+    fig,axes=plt.subplots(1,5,figsize=(17,4))
+    for ax,(_,rec),path in zip(axes,selected.iterrows(),paths):
+        bgr=cv2.imread(str(path))
+        if bgr is None: raise ValueError(f"Okunamayan gorsel: {path}")
+        ax.imshow(cv2.cvtColor(bgr,cv2.COLOR_BGR2RGB))
+        ax.set_title(f"{rec.dosya}\nGercek: {rec.gercek}\nTahmin: {rec.tahmin}",fontsize=9)
+        ax.axis("off")
+    fig.tight_layout()
+    fig.savefig(HERE/"yanlis_siniflandirilan_5_ornek.png",dpi=160)
+    plt.close(fig)
+else:
+    print("Test fotograflari bulunamadi; sayisal raporlar olusturuldu.")
+    print("Fotografli analiz icin Gorev-1/test altindaki resimler gereklidir.")
+print(f"15 modelin confusion matrix ve grafikleri olusturuldu. En iyi: {best}")
+print(f"Yanlis ornek: {len(wrong)}; kayitli test tahminleri kullanildi.")
