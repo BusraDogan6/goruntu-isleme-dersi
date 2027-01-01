@@ -1,144 +1,74 @@
-
-#include <iostream>
 #include <opencv2/opencv.hpp>
 #include <chrono>
+#include <filesystem>
 #include <fstream>
-
-using namespace std;
+#include <iomanip>
+#include <iostream>
 using namespace cv;
-using namespace chrono;
+using namespace std;
+using namespace std::chrono;
+namespace fs = std::filesystem;
 
-int main()
-{
-    string klasor =
-        "/content/goruntu-isleme-dersi/Hafta-08/02-Piksel-Yari/";
+int main() {
+    const string klasor = "/content/goruntu-isleme-dersi/Hafta-08/02-Piksel-Yari/";
+    const string giris = klasor + "input/girdi.png";
+    const string orijinal8k = klasor + "input/girdi_8k.bmp";
+    const string cikti = klasor + "yarim_piksel_degerleri_8k.bmp";
+    const string rapor = klasor + "sure_8k.txt";
+    const Size UHD_8K(7680, 4320);
 
-    Mat resim =
-        imread(
-            klasor + "input/girdi_4k.bmp",
-            IMREAD_COLOR
-        );
+    Mat kaynak = imread(giris, IMREAD_COLOR);
+    if (kaynak.empty()) { cerr << "Girdi okunamadi: " << giris << "\n"; return 1; }
 
-    if (resim.empty())
-    {
-        cout << "Resim bulunamadi!" << endl;
-        return -1;
+    // Hocanin 8K / 3 kanal / BMP girdi istegi: once 8K bitmap olusturup kaydediyoruz.
+    Mat sekizK;
+    resize(kaynak, sekizK, UHD_8K, 0, 0, INTER_LINEAR);
+    if (sekizK.size() != UHD_8K || sekizK.type() != CV_8UC3) return 2;
+    if (!imwrite(orijinal8k, sekizK)) return 3;
+
+    // BMP dosyasini OpenCV ile tekrar ac. Acma suresi kronometreye dahil DEGIL.
+    sekizK.release();
+    Mat resim = imread(orijinal8k, IMREAD_COLOR);
+    if (resim.empty() || resim.size() != UHD_8K || resim.channels() != 3) return 4;
+    Mat sonuc = resim.clone();
+
+    // Zaman olcumu yalnizca piksel duzenleme dongulerini kapsar.
+    auto baslangic = steady_clock::now();
+    for (int y = 0; y < sonuc.rows; ++y) {
+        Vec3b* satir = sonuc.ptr<Vec3b>(y);
+        for (int x = 0; x < sonuc.cols; ++x) {
+            satir[x][0] = static_cast<uchar>(satir[x][0] / 2);
+            satir[x][1] = static_cast<uchar>(satir[x][1] / 2);
+            satir[x][2] = static_cast<uchar>(satir[x][2] / 2);
+        }
     }
+    auto bitis = steady_clock::now();
+    const double sureMs = duration<double, milli>(bitis - baslangic).count();
 
-    cout << "Resim boyutu: "
-         << resim.cols
-         << " x "
-         << resim.rows
-         << endl;
-
-    cout << "Kanal sayisi: "
-         << resim.channels()
-         << endl;
-
-
-    // Orijinali korumak icin kopya
-    Mat sonuc =
-        resim.clone();
-
-
-    // ====================================
-    // SADECE DONGULERIN SURESI BASLIYOR
-    // ====================================
-
-    auto baslangic =
-        high_resolution_clock::now();
-
-
-    for (int y = 0; y < sonuc.rows; y++)
-    {
-        for (int x = 0; x < sonuc.cols; x++)
-        {
-            Vec3b& piksel =
-                sonuc.at<Vec3b>(y, x);
-
-            // Blue
-            piksel[0] =
-                piksel[0] / 2;
-
-            // Green
-            piksel[1] =
-                piksel[1] / 2;
-
-            // Red
-            piksel[2] =
-                piksel[2] / 2;
+    if (!imwrite(cikti, sonuc)) return 5; // Kaydetme suresi de haric.
+    // Dogruluk: 3 kanalin her biri tam sayi bolmesiyle ikiye indirilmeli.
+    for (int y : {0, resim.rows / 2, resim.rows - 1}) {
+        for (int x : {0, resim.cols / 2, resim.cols - 1}) {
+            const Vec3b a = resim.at<Vec3b>(y, x);
+            const Vec3b b = sonuc.at<Vec3b>(y, x);
+            for (int c = 0; c < 3; ++c) if (b[c] != a[c] / 2) return 6;
         }
     }
 
+    // GitHub'a 100 MB'lik BMP'yi yuklemek yerine ufak bir onizleme saklanabilir.
+    Mat onizleme;
+    resize(sonuc, onizleme, Size(960, 540), 0, 0, INTER_AREA);
+    imwrite(klasor + "8k_sonuc_onizleme.png", onizleme);
 
-    auto bitis =
-        high_resolution_clock::now();
-
-    // ====================================
-    // DONGU SURESI BITTI
-    // ====================================
-
-
-    double sureMs =
-        duration<double, milli>(
-            bitis - baslangic
-        ).count();
-
-
-    double sureUs =
-        duration<double, micro>(
-            bitis - baslangic
-        ).count();
-
-
-    // Kaydetme sure hesabina dahil degil
-    imwrite(
-        klasor + "yarim_piksel_degerleri.bmp",
-        sonuc
-    );
-
-
-    cout << endl;
-
-    cout << "Tum piksel degerleri yariya dusuruldu."
-         << endl;
-
-    cout << "Sadece dongulerin suresi: "
-         << sureMs
-         << " ms"
-         << endl;
-
-    cout << "Sadece dongulerin suresi: "
-         << sureUs
-         << " mikro saniye"
-         << endl;
-
-
-    // Sureyi txt dosyasina kaydet
-    ofstream dosya(
-        klasor + "sure.txt"
-    );
-
-    dosya
-        << "Resim boyutu: 3840x2160"
-        << endl;
-
-    dosya
-        << "Kanal sayisi: 3"
-        << endl;
-
-    dosya
-        << "Dongu suresi (ms): "
-        << sureMs
-        << endl;
-
-    dosya
-        << "Dongu suresi (mikro saniye): "
-        << sureUs
-        << endl;
-
-    dosya.close();
-
-
+    ofstream f(rapor);
+    f << fixed << setprecision(3);
+    f << "Girdi: 7680x4320, 3 kanal, BMP (8K UHD)\n";
+    f << "Girdi dosyasi (byte): " << fs::file_size(orijinal8k) << "\n";
+    f << "Cikti dosyasi (byte): " << fs::file_size(cikti) << "\n";
+    f << "Yalnizca piksel duzenleme suresi (ms): " << sureMs << "\n";
+    f << "Acma, olusturma, kaydetme sureye dahil degildir.\n";
+    f << "Kontrol: ornek piksel degerleri 2'ye bolundu.\n";
+    cout << "8K 7680x4320 / 3 kanal BMP tamamlandi. Sure: "
+         << fixed << setprecision(3) << sureMs << " ms\n";
     return 0;
 }
