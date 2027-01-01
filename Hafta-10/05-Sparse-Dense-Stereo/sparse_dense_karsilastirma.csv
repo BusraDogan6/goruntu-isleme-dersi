@@ -1,0 +1,3 @@
+﻿method,runtime_ms,valid_pixels,image_coverage_percent,common_edge_count,median_disparity_difference_px,within_2px_agreement_percent
+Canny_Sparse_Manual_SAD,775.766,13267,12.0,11085,0.375,80.02
+Dense_OpenCV_SGBM,14.558,87025,78.69,11085,,

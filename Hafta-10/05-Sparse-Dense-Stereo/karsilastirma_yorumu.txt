@@ -1,0 +1,7 @@
+Sparse: Canny kenarlarinda 7x7 SAD ile esit epipolar satirdaki sag kenarlar aranir.
+Dense: OpenCV StereoSGBM ile goruntunun buyuk bolumunde disparity hesaplanir.
+Kenar olmayan alanlarda sparse disparity yoktur; dense daha genis alanda sonuc verir.
+Olcumlerde her iki yontem ayni yeniden olceklendirilmis sol/sag goruntuleri kullaniyor.
+Mutlak accuracy icin ground-truth disparity gerekli, depoda mevcut degil.
+Iki yontemin ortak kenarlardaki 2 piksel uyumu mutlak dogruluk olcumu degildir.
+Sparse 775.766 ms, dense 14.558 ms, ortak 11085 kenar, medyan fark 0.375 px, uyum %80.02

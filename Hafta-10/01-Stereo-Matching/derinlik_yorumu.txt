@@ -1,0 +1,7 @@
+Stereo BM ve SGBM rektifiye sol/sag goruntulerin yatay piksel kaymasini (disparity) verir.
+Bu raporda sifira yakin gecerli kayma daha uzak; buyuk pozitif kayma daha yakin kabul edilir.
+Renkler fiziksel metre degeri DEGILDIR: her iki yonteme de ayni 0..96 kayma olcegi uygulanmistir.
+Kameralar kalibre edilmis ve odak f (piksel) ile iki kamera arasi B (metre) biliniyorsa Z=f*B/d kullanilir.
+Kalibrasyon, gercek odak/merkezler ve distorsiyon bilgisi olmadan gercek metrik derinlik bulunamaz.
+Yanlis eslesme, gorunmeyen bolge, dusuk doku ve kenarlar hatali disparity uretir.
+Bu kod sureyi algoritmanin compute cagrisi cevresinde olcer; diske kaydetme dahil degildir.
