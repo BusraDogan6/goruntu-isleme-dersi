@@ -1,33 +1,31 @@
+# Hafta 09 — Kırmızı Çemberli Trafik İşaretlerinin Tespiti
 
-# Hafta 09 - Ödev 2
-## Kırmızı Çember İçeren Trafik İşaretlerinin Tespiti
+## Amaç
+RGB, HSV ve CIE Lab renk uzayları ile kırmızı bölgeleri belirlemek ve Hough Circle algoritmasıyla kırmızı çember içeren trafik işaretlerini tespit etmek.
 
-Bu çalışmada Kaggle üzerindeki Germany, UK ve USA trafik işaretleri veri seti kullanılmıştır.
+## Yöntem
+1. RGB, HSV ve Lab dönüşümleri uygulanır.
+2. Her renk uzayında kırmızı maske oluşturulur.
+3. En az iki maskede kırmızı olarak belirlenen pikseller birleştirilir.
+4. Morfolojik açma ve kapama işlemleriyle gürültü azaltılır.
+5. `cv2.HoughCircles` ile dairesel adaylar elde edilir.
+6. Adayların çember halkasındaki kırmızı piksel oranıyla tespit kararı verilir.
 
-Amaç kırmızı çember içeren trafik işaretlerini tespit etmektir.
+## Uygulama
+Kaynak dosya: `trafik_isareti_tespit.py`.
 
-### Kullanılan yöntemler
+Almanya, İngiltere ve ABD trafik işaretleri veri kümesi:
+https://www.kaggle.com/datasets/tabishalam0/traffic-signs-dataset-germany-uk-usa
 
-1. Görüntüler RGB, HSV ve CIE Lab renk uzaylarında incelendi.
-2. Her renk uzayında kırmızı bölgeler için ayrı maske oluşturuldu.
-3. Üç renk uzayından en az ikisinin kırmızı kabul ettiği pikseller ortak maskeye alındı.
-4. Maskedeki küçük gürültüler morfolojik işlemler ile temizlendi.
-5. Hough Circle algoritması ile dairesel bölgeler tespit edildi.
-6. Hough tarafından bulunan çemberlerin çevresindeki kırmızı piksel oranı kontrol edildi.
-7. Yeterli miktarda kırmızı içeren çemberler trafik işareti olarak kabul edildi.
+Görüntüler `input/` klasörüne veya alt klasörlerine yerleştirilir.
 
-### Kullanılan renk uzayları
+```bash
+pip install opencv-python numpy
+python Hafta-09/02-Kirmizi-Cember-Trafik-Isareti/trafik_isareti_tespit.py --input Hafta-09/02-Kirmizi-Cember-Trafik-Isareti/input
+```
 
-- RGB
-- HSV
-- CIE Lab
+## Çıktılar
+Her görüntü için kırmızı maske, çember tespit görseli ve `sonuc/tespit_raporu.csv` dosyası oluşturulur. `renk_uzaylari_hough_karsilastirma.png` renk uzayları ve Hough yönteminin görsel analizini sunar.
 
-### Hough
-
-OpenCV `HoughCircles` fonksiyonu kullanılmıştır.
-
-Yanlış çember tespitlerini azaltmak için Hough parametreleri daha seçici ayarlanmış ve çember çevresindeki kırmızı piksel oranı ayrıca kontrol edilmiştir.
-
-### Sonuç
-
-Farklı renk uzaylarının birlikte kullanılması yalnızca renk bilgisinden kaynaklanan hataları azaltmıştır. Hough Circle ile şekil bilgisi de kullanılarak kırmızı çemberli trafik işaretlerinin daha güvenilir şekilde tespit edilmesi sağlanmıştır.
+## Değerlendirme
+Kısmen örtülü işaretler ve düşük çözünürlük tespitleri zorlaştırabilir. Etiketli örnekler üzerinde precision ve recall değerleri ile başarı değerlendirilebilir.
