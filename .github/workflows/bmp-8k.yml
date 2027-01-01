@@ -1,0 +1,57 @@
+name: 8K BMP Goruntu Analizi
+
+on:
+  push:
+    paths:
+      - ".github/workflows/bmp-8k.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  bmp-8k:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Kaynak dosyalar
+        uses: actions/checkout@v4
+
+      - name: OpenCV C++ derleme kutuphaneleri
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends libopencv-dev pkg-config
+
+      - name: 8K BMP piksel isleme
+        run: |
+          g++ -std=c++17 -O2 -Wall Hafta-08/02-Piksel-Yari/hafta8_gorev2.cpp \
+            -o /tmp/sekiz_k_bmp $(pkg-config --cflags --libs opencv4)
+          /tmp/sekiz_k_bmp "$GITHUB_WORKSPACE/Hafta-08/02-Piksel-Yari"
+
+      - name: Olcum ve gorsel dosyalari
+        run: |
+          cat Hafta-08/02-Piksel-Yari/sure_8k.txt
+          test -s Hafta-08/02-Piksel-Yari/8k_sonuc_onizleme.png
+          test -s Hafta-08/02-Piksel-Yari/yarim_piksel_degerleri_8k.bmp
+
+      - name: Goruntu ve sure raporunu kaydet
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f Hafta-08/02-Piksel-Yari/sure_8k.txt \
+            Hafta-08/02-Piksel-Yari/8k_sonuc_onizleme.png
+          if ! git diff --cached --quiet; then
+            git commit -m "8K BMP piksel islemi ve sure analizi"
+            git push origin HEAD:main
+          fi
+
+      - name: Deney raporu
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: bmp-8k-analizi
+          retention-days: 30
+          if-no-files-found: warn
+          path: |
+            Hafta-08/02-Piksel-Yari/sure_8k.txt
+            Hafta-08/02-Piksel-Yari/8k_sonuc_onizleme.png
